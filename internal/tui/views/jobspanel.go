@@ -7,7 +7,6 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/charmbracelet/x/ansi"
 
 	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
@@ -541,21 +540,6 @@ func (p *jobsPanel) cleanSource() {
 	for i, line := range p.traceSrc {
 		p.traceLower[i] = strings.ToLower(line)
 	}
-}
-
-// cleanTrace is a raw log's lines without ANSI codes, carriage returns and GitLab's
-// section markers.
-func cleanTrace(trace string) []string {
-	var lines []string
-	for _, line := range strings.Split(trace, "\n") {
-		line = ansi.Strip(line)
-		line = strings.ReplaceAll(line, "\r", "")
-		if strings.HasPrefix(line, "section_start:") || strings.HasPrefix(line, "section_end:") {
-			continue
-		}
-		lines = append(lines, line)
-	}
-	return lines
 }
 
 // body renders the panel on its own: the job list beside the selected job's detail or
