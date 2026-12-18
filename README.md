@@ -170,6 +170,10 @@ settings:
 - **default_view** — the view at launch; falls back to the first enabled one.
 - **refresh_interval** — 1–4 are clamped to 5s, `0` disables, omitted means 30s.
 
+`o` opens links with `$BROWSER` when it is set (a program, optionally with arguments;
+`%s` marks where the URL goes, else it comes last), as git and gh do. Otherwise it uses
+`xdg-open` on Linux and `open` on macOS.
+
 ## Development
 
 ```bash
