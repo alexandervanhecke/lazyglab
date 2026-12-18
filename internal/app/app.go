@@ -68,7 +68,7 @@ func Run(version string) error {
 		// Asked once, in the background, and only reported if there is something to report.
 		CheckUpdate: func() string { return LatestVersion(version) },
 	})
-	p := tea.NewProgram(model)
+	p := tea.NewProgram(model, tea.WithOutput(&indexOutput{File: os.Stdout}))
 	if _, err := p.Run(); err != nil {
 		return fmt.Errorf("running TUI: %w", err)
 	}
