@@ -63,6 +63,14 @@ func NewPipelinesView(ctx *Context) *PipelinesView {
 // Title implements View.
 func (v *PipelinesView) Title() string { return "Pipelines" }
 
+// ProjectChanged implements ProjectChanger: back to the pipeline list, emptied.
+func (v *PipelinesView) ProjectChanged() {
+	v.viewingJobs = false
+	v.jobs.close()
+	v.forget()
+	v.stages = nil
+}
+
 // Focus implements View: refreshes whatever is on screen, which is not always the
 // pipeline list.
 func (v *PipelinesView) Focus() tea.Cmd {
@@ -98,6 +106,11 @@ func (v *PipelinesView) Update(msg tea.Msg) tea.Cmd {
 		if msg.Err != nil {
 			return statusCmd(fmt.Sprintf("Error loading jobs: %v", msg.Err), true)
 		}
+		// A reply for a pipeline that is no longer open (another project was picked while it
+		// loaded) must not bring its jobs back.
+		if v.jobs.pipelineID == 0 {
+			return nil
+		}
 		v.jobs.setJobs(msg.Jobs)
 		v.viewingJobs = true
 		return nil
@@ -105,6 +118,9 @@ func (v *PipelinesView) Update(msg tea.Msg) tea.Cmd {
 	case JobTraceLoadedMsg:
 		if msg.Err != nil {
 			return statusCmd(fmt.Sprintf("Error loading log: %v", msg.Err), true)
+		}
+		if !v.viewingJobs {
+			return nil // the jobs it belongs to were closed while it loaded
 		}
 		// A manual or pending job has nothing written yet; Enter on one used to look like a
 		// key that did not work.

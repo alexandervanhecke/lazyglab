@@ -41,6 +41,13 @@ func NewMRsView(ctx *Context) *MRsView {
 // Title implements View.
 func (v *MRsView) Title() string { return "Merge Requests" }
 
+// ProjectChanged implements ProjectChanger: any open page closes and the list empties
+// for the new project.
+func (v *MRsView) ProjectChanged() {
+	v.detail.leaveProject()
+	v.forget()
+}
+
 // Focus implements View: refreshes what is on screen.
 func (v *MRsView) Focus() tea.Cmd {
 	if v.detail.active {

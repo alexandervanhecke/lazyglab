@@ -177,6 +177,12 @@ func (d *commitDetail) close() {
 	d.text.scroll = 0
 }
 
+// leaveProject closes the page and forgets the pages fetched for the old project.
+func (d *commitDetail) leaveProject() {
+	d.close()
+	d.pages, d.order = map[string]commitPage{}, nil
+}
+
 // load fetches the commit, its pipelines (with their jobs), the refs containing it and
 // the merge requests it belongs to, in one command.
 func (d *commitDetail) load(c *gitlab.Commit) tea.Cmd {

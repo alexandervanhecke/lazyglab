@@ -104,6 +104,13 @@ func (d *mrDetail) showAt(mr *gitlab.MergeRequest, index, total int, delay time.
 	return tea.Tick(delay, func(time.Time) tea.Msg { return mrFetchMsg{iid: mr.IID} })
 }
 
+// leaveProject closes the page and forgets the pages fetched for the old project: a
+// merge request's number repeats from one project to the next.
+func (d *mrDetail) leaveProject() {
+	d.close()
+	d.pages, d.order = map[int]mrPage{}, nil
+}
+
 // close returns to the list.
 func (d *mrDetail) close() {
 	d.active = false

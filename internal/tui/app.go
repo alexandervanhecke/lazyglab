@@ -388,6 +388,13 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.ctx.Project = &proj
 		a.ctx.Branch = nil
 		a.overlay = overlayNone
+		// Whatever was open belonged to the old project: every view goes back to its own
+		// top-level list.
+		for _, v := range a.views {
+			if pc, ok := v.(views.ProjectChanger); ok {
+				pc.ProjectChanged()
+			}
+		}
 		a.setStatus(fmt.Sprintf("Selected: %s", proj.NameWithNamespace), false)
 		return a, tea.Batch(a.refresh(), a.rememberProject(proj.PathWithNamespace))
 

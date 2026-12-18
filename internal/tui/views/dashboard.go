@@ -49,6 +49,15 @@ func NewDashboardView(ctx *Context) *DashboardView {
 // Title implements View.
 func (v *DashboardView) Title() string { return "Dashboard" }
 
+// ProjectChanged implements ProjectChanger: any open page closes and the list empties
+// for the new project.
+func (v *DashboardView) ProjectChanged() {
+	v.detail.leaveProject()
+	v.forget()
+	v.pipelines = nil
+	v.focus = focusPage
+}
+
 // Focus implements View: loads commits, pipelines, merge requests, and issues
 // concurrently for the active project/branch.
 func (v *DashboardView) Focus() tea.Cmd {

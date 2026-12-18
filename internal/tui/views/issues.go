@@ -37,6 +37,13 @@ func NewIssuesView(ctx *Context) *IssuesView {
 // Title implements View.
 func (v *IssuesView) Title() string { return "Issues" }
 
+// ProjectChanged implements ProjectChanger: any open page closes and the list empties
+// for the new project.
+func (v *IssuesView) ProjectChanged() {
+	v.detail.leaveProject()
+	v.forget()
+}
+
 // Focus implements View: refreshes what is on screen — an open issue's discussion,
 // where a new comment is exactly the thing worth noticing, or the list.
 func (v *IssuesView) Focus() tea.Cmd {

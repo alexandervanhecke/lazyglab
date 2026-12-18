@@ -82,6 +82,13 @@ func (d *issueDetail) showAt(issue *gitlab.Issue, index, total int, delay time.D
 	return tea.Tick(delay, func(time.Time) tea.Msg { return issueFetchMsg{iid: issue.IID} })
 }
 
+// leaveProject closes the page and forgets the discussions fetched for the old project:
+// an issue's number repeats from one project to the next.
+func (d *issueDetail) leaveProject() {
+	d.close()
+	d.pages, d.order = map[int][]gitlab.Note{}, nil
+}
+
 func (d *issueDetail) close() {
 	d.active = false
 	d.issue = nil

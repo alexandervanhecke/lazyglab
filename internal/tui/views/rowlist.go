@@ -23,6 +23,13 @@ func (l *rowList[T]) setItems(items []T) {
 	l.clamp()
 }
 
+// forget empties the list for another project: no rows, the cursor on top, no search.
+func (l *rowList[T]) forget() {
+	l.items = nil
+	l.cursor, l.scroll = 0, 0
+	l.search.filter.Reset()
+}
+
 func (l *rowList[T]) visible() []T {
 	return filtered(l.items, l.search.filter, l.match)
 }

@@ -29,6 +29,13 @@ func NewCommitsView(ctx *Context) *CommitsView {
 // Title implements View.
 func (v *CommitsView) Title() string { return "Commits" }
 
+// ProjectChanged implements ProjectChanger: any open page closes and the list empties
+// for the new project.
+func (v *CommitsView) ProjectChanged() {
+	v.detail.leaveProject()
+	v.forget()
+}
+
 // Focus implements View: refreshes what is on screen — the open commit page, or the
 // list when none is.
 func (v *CommitsView) Focus() tea.Cmd {
