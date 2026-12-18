@@ -38,7 +38,7 @@ lint:
 
 fmt:
 	gofmt -s -w .
-	goimports -w -local github.com/Malvi1697/lazyglab .
+	goimports -w -local github.com/alexandervanhecke/lazyglab .
 
 vet:
 	go vet ./...

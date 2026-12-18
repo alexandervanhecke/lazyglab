@@ -6,8 +6,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // hasBackground reports whether s paints a background colour anywhere — the difference

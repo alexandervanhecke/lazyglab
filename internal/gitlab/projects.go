@@ -6,7 +6,7 @@ import (
 
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // GetProjectByPath returns a single project by its "group/project" path, used to open a

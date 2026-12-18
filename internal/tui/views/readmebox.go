@@ -5,7 +5,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
 )
 
 // readmeBox is a project's README, rendered as terminal text and scrolled like a diff

@@ -8,7 +8,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // RunSetup runs the interactive first-run setup wizard.

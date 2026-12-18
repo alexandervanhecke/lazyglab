@@ -6,7 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // Local key constant specific to the Issues view (see pipelines.go for the shared

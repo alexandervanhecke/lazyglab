@@ -52,7 +52,7 @@ changelog:
 
 release:
   github:
-    owner: Malvi1697
+    owner: alexandervanhecke
     name: lazyglab
   draft: false
   prerelease: auto

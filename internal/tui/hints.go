@@ -5,8 +5,8 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // One renderer for the footer and for every overlay, so the bar reads the same

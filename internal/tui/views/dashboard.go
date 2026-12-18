@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
 )
 
 // DashboardView is the project's front page, the way GitLab's own is: what has been

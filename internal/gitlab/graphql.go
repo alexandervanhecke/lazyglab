@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // GraphQL exists for one reason: the REST list endpoints do not carry a pipeline's

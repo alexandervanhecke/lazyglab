@@ -9,9 +9,9 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // jobsPanel is a pipeline's jobs, navigable and actionable: a stage-grouped list with a

@@ -7,7 +7,7 @@ import (
 
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // GetCommitTitle returns the first line of a commit message.

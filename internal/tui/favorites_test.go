@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // savedFavorites records what a stub SaveFavoritesFunc was asked to persist.

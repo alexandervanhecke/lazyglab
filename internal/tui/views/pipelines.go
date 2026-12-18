@@ -8,8 +8,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
 )
 
 // Local key constants (the tui package's key table can't be imported here without a

@@ -6,7 +6,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // typeKeys sends each rune of s as its own key press, the way a terminal does.

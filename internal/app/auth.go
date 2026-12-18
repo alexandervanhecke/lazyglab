@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // NormalizeHost cleans up a user-typed GitLab host: a pasted URL keeps working because

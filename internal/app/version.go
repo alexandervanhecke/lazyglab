@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	releaseURL   = "https://api.github.com/repos/Malvi1697/lazyglab/releases/latest"
-	releasesPage = "https://github.com/Malvi1697/lazyglab/releases"
+	releaseURL   = "https://api.github.com/repos/alexandervanhecke/lazyglab/releases/latest"
+	releasesPage = "https://github.com/alexandervanhecke/lazyglab/releases"
 	checkTimeout = 2 * time.Second
 	// The release JSON is a few kilobytes; anything larger is not the API answering.
 	maxReleaseJSON = 1 << 20

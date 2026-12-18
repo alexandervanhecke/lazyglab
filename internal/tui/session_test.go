@@ -7,8 +7,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // savedProject records what a stub SaveLastProjectFunc was asked to persist.

@@ -7,7 +7,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/Malvi1697/lazyglab
+        - github.com/alexandervanhecke/lazyglab
 
 linters:
   enable:

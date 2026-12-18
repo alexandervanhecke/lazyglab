@@ -4,7 +4,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
 )
 
 // updateFoundMsg carries the result of the startup version check.

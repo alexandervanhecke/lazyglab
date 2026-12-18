@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // newLongPickerApp builds a shell with far more projects than fit on screen.

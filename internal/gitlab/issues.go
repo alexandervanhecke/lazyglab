@@ -3,7 +3,7 @@ package gitlab
 import (
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // ListIssues returns open issues for a project.

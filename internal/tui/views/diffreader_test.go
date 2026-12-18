@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 func TestDiffLine_MarkerColumnCarriesTheMeaning(t *testing.T) {

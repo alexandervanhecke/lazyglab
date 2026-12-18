@@ -3,7 +3,7 @@ package views
 import (
 	"charm.land/lipgloss/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/tui/components"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/components"
 )
 
 // foldBox is a view's second box: the dashboard's README, a to-do's reason, a

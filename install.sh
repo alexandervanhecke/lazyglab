@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-REPO="Malvi1697/lazyglab"
+REPO="alexandervanhecke/lazyglab"
 BINARY="lazyglab"
 INSTALL_DIR="/usr/local/bin"
 

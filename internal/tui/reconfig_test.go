@@ -10,8 +10,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // newTestApp builds a minimal shell with a stub reconfigure function.

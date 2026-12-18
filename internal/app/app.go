@@ -7,10 +7,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // Run initializes the application and starts the TUI.

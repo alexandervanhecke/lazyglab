@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
-	"github.com/Malvi1697/lazyglab/internal/tui/views"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/tui/views"
 )
 
 // fakeMRServer answers the create call the way GitLab does, recording what it was sent;

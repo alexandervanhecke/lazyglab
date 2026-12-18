@@ -1,4 +1,4 @@
-module github.com/Malvi1697/lazyglab
+module github.com/alexandervanhecke/lazyglab
 
 go 1.26.1
 

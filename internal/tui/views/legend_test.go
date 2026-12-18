@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // hintsFor renders a state's footer hints as one searchable string.

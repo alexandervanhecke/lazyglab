@@ -275,7 +275,7 @@ func ensureWritable(exe string) error {
 	dir := filepath.Dir(exe)
 	probe, err := os.CreateTemp(dir, "."+binaryName+"-check-*")
 	if err != nil {
-		return fmt.Errorf("%s is not writable by this user, so lazyglab cannot replace itself:\n  sudo lazyglab update\nor reinstall with: curl -sL https://raw.githubusercontent.com/Malvi1697/lazyglab/master/install.sh | sh", dir)
+		return fmt.Errorf("%s is not writable by this user, so lazyglab cannot replace itself:\n  sudo lazyglab update\nor reinstall with: curl -sL https://raw.githubusercontent.com/alexandervanhecke/lazyglab/master/install.sh | sh", dir)
 	}
 	name := probe.Name()
 	_ = probe.Close()

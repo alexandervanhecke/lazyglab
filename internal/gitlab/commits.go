@@ -5,7 +5,7 @@ import (
 
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
-	"github.com/Malvi1697/lazyglab/internal/util"
+	"github.com/alexandervanhecke/lazyglab/internal/util"
 )
 
 // GetCommit returns one commit by SHA, including its full message, which the list

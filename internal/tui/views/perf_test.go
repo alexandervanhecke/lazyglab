@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Malvi1697/lazyglab/internal/gitlab"
+	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
 // What one frame costs.
