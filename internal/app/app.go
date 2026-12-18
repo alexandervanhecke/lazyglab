@@ -47,9 +47,6 @@ func Run(version string) error {
 	defaultIndex := views.DefaultViewIndex(viewIDs, cfg.Settings.DefaultView)
 	refreshInterval := time.Duration(cfg.Settings.RefreshSeconds()) * time.Second
 
-	fmt.Println("  Launching lazyglab...")
-	fmt.Println()
-
 	activeHost := detectedHost
 	if activeHost == "" && len(hostNames) > 0 {
 		activeHost = hostNames[0]
