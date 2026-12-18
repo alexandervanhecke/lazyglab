@@ -523,6 +523,8 @@ func helpEntries() []helpEntry {
 		{"j / k", "Scroll the log"},
 		{"/", "Search the log"},
 		{"n / N", "Next / previous match"},
+		{"y / Y", "Copy the job's name / link"},
+		{"yy", "Copy the whole log"},
 		{"Esc", "Clear the search, then close the log"},
 
 		{"Dashboard", ""},

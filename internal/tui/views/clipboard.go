@@ -11,7 +11,7 @@ import (
 func copyToClipboard(text string) tea.Cmd {
 	cmds := []tea.Cmd{tea.SetClipboard(text)}
 
-	if bin, args := clipboardCommand(); bin != "" {
+	if bin, args := clipboardProgram(); bin != "" {
 		if path, err := exec.LookPath(bin); err == nil {
 			cmds = append(cmds, func() tea.Msg {
 				cmd := exec.Command(path, args...)
@@ -55,6 +55,10 @@ func copyLink(what, url string) tea.Cmd {
 	}
 	return tea.Batch(copyToClipboard(url), statusCmd("Copied "+label, false))
 }
+
+// clipboardProgram is the clipboard binary to run besides OSC 52; tests replace it, so
+// they leave the real clipboard alone.
+var clipboardProgram = clipboardCommand
 
 // clipboardCommand returns the platform's clipboard binary and its arguments.
 func clipboardCommand() (string, []string) {

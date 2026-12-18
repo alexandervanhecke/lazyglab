@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -41,7 +42,15 @@ type jobsPanel struct {
 	traceRows  int      // how many log rows the pane last showed
 
 	search logSearch
+
+	// When "y" last copied the job's name with its log open, so a second "y" right after
+	// can copy the log instead; now is the clock, replaceable in tests.
+	lastCopy time.Time
+	now      func() time.Time
 }
+
+// yyWindow is how soon a second "y" has to follow the first to copy the log.
+const yyWindow = 600 * time.Millisecond
 
 // showingTrace reports whether a job log is open.
 func (p *jobsPanel) showingTrace() bool { return p.trace != "" }
@@ -176,6 +185,16 @@ func (p *jobsPanel) handleKey(key string, height int) (tea.Cmd, bool) {
 		if job == nil {
 			return nil, true
 		}
+		// With the log open, "yy" copies the log. The first "y" still copies the name at once
+		// rather than waiting to see whether a second one follows.
+		if p.trace != "" {
+			now := p.clock()
+			if !p.lastCopy.IsZero() && now.Sub(p.lastCopy) <= yyWindow {
+				p.lastCopy = time.Time{}
+				return p.copyLog(job.Name), true
+			}
+			p.lastCopy = now
+		}
 		// A job's name is what people quote when they say what broke; its number is only
 		// meaningful to the API.
 		return copyRef(job.Name), true
@@ -258,6 +277,7 @@ func (p *jobsPanel) keyHints() []KeyHint {
 			KeyHint{"p", "Play"},
 			KeyHint{"o", "Open"},
 			KeyHint{"y/Y", "Copy name/link"},
+			KeyHint{"yy", "Copy log"},
 		)
 		if p.search.applied() {
 			return append(hints, KeyHint{"Esc", "Clear search"})
@@ -572,4 +592,28 @@ func durationSuffix(job *gitlab.Job) string {
 		return fmt.Sprintf(" (%ds)", secs)
 	}
 	return fmt.Sprintf(" (%dm%ds)", secs/60, secs%60)
+}
+
+// clock is the time, from the test's clock when it set one.
+func (p *jobsPanel) clock() time.Time {
+	if p.now != nil {
+		return p.now()
+	}
+	return time.Now()
+}
+
+// copyLog puts the open log on the clipboard as it reads in the pane: without colour
+// codes or GitLab's section markers.
+func (p *jobsPanel) copyLog(name string) tea.Cmd {
+	p.cleanSource()
+	lines := p.traceSrc
+	// The log's final newline leaves an empty last line, which is not part of it.
+	for len(lines) > 0 && strings.TrimSpace(lines[len(lines)-1]) == "" {
+		lines = lines[:len(lines)-1]
+	}
+	if len(lines) == 0 {
+		return statusCmd("This log is empty", true)
+	}
+	return tea.Batch(copyToClipboard(strings.Join(lines, "\n")),
+		statusCmd(fmt.Sprintf("Copied the log of %s (%s)", name, plural(len(lines), "line")), false))
 }
