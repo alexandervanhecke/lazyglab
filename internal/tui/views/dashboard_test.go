@@ -344,3 +344,42 @@ func TestDashboard_NarrowRowsKeepTheMessage(t *testing.T) {
 		t.Errorf("row is %d wide, want at most 46: %q", lipgloss.Width(row), row)
 	}
 }
+
+// TestDashboard_SearchTakesTheLettersTheBoxKeysUse: typing "http" into the search used
+// to stop at the "t", which folded the README instead of going into the query.
+func TestDashboard_SearchTakesTheLettersTheBoxKeysUse(t *testing.T) {
+	v := NewDashboardView(&Context{})
+	v.height = 40
+	v.items = []gitlab.Commit{
+		{ShortID: "aaa1111", Title: "fix http response"},
+		{ShortID: "bbb2222", Title: "docs: readme"},
+	}
+	v.setReadme("README.md", "a line of the readme\n")
+	folded := v.readmeFold.folded
+
+	v.Update(tea.KeyPressMsg{Code: '/', Text: "/"})
+	for _, r := range "http" {
+		v.Update(tea.KeyPressMsg{Code: r, Text: string(r)})
+		// Checked per key: the two t's of "http" would fold and unfold it again.
+		if v.readmeFold.folded != folded {
+			t.Fatalf("typing %q into the search folded the README", r)
+		}
+	}
+	// Tab is the other box key; mid-query it must not move the focus to the README.
+	v.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+
+	if got := v.search.filter.Query; got != "http" {
+		t.Errorf("query = %q, want %q", got, "http")
+	}
+	if v.focus != focusPage {
+		t.Errorf("focus = %v, want the commits: Tab mid-query is not a box switch", v.focus)
+	}
+	if !v.CapturingText() {
+		t.Error("the search should still be taking text")
+	}
+
+	v.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	if visible := v.visible(); len(visible) != 1 || visible[0].ShortID != "aaa1111" {
+		t.Errorf("visible = %v, want only the http commit", visible)
+	}
+}

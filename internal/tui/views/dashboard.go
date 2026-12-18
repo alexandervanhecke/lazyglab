@@ -147,6 +147,12 @@ func (v *DashboardView) handleKey(msg tea.KeyMsg) tea.Cmd {
 		return v.detail.handleKey(key, v.height)
 	}
 
+	// The search owns the keys while it is open: "t" and Tab are letters of the query, not
+	// the box keys below. The pipelines view orders it the same way.
+	if v.focus == focusPage && v.search.handleKey(msg, &v.cursor) {
+		return nil
+	}
+
 	switch key {
 	case keyToggleBox:
 		v.readmeFold.toggle()
