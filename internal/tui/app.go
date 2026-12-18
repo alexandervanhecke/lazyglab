@@ -196,6 +196,16 @@ func NewApp(o Options) *App {
 // activeView returns the currently focused view.
 func (a *App) activeView() views.View { return a.views[a.viewIDs[a.active]] }
 
+// backToLists sends every view back to its top-level list: whatever was open belonged to
+// the project or branch just left.
+func (a *App) backToLists() {
+	for _, v := range a.views {
+		if c, ok := v.(views.ContextChanger); ok {
+			c.ContextChanged()
+		}
+	}
+}
+
 func (a *App) Init() tea.Cmd {
 	cmds := []tea.Cmd{a.refresh(), a.clockCmd(), a.updateCheckCmd()}
 	if a.refreshInterval > 0 {
@@ -388,13 +398,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.ctx.Project = &proj
 		a.ctx.Branch = nil
 		a.overlay = overlayNone
-		// Whatever was open belonged to the old project: every view goes back to its own
-		// top-level list.
-		for _, v := range a.views {
-			if pc, ok := v.(views.ProjectChanger); ok {
-				pc.ProjectChanged()
-			}
-		}
+		a.backToLists()
 		a.setStatus(fmt.Sprintf("Selected: %s", proj.NameWithNamespace), false)
 		return a, tea.Batch(a.refresh(), a.rememberProject(proj.PathWithNamespace))
 
@@ -420,6 +424,7 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		branch := msg.Branch
 		a.ctx.Branch = &branch
 		a.overlay = overlayNone
+		a.backToLists()
 		a.setStatus(fmt.Sprintf("Branch: %s", branch.Name), false)
 		return a, a.refresh()
 

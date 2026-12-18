@@ -63,8 +63,8 @@ func NewPipelinesView(ctx *Context) *PipelinesView {
 // Title implements View.
 func (v *PipelinesView) Title() string { return "Pipelines" }
 
-// ProjectChanged implements ProjectChanger: back to the pipeline list, emptied.
-func (v *PipelinesView) ProjectChanged() {
+// ContextChanged implements ContextChanger: back to the pipeline list, emptied.
+func (v *PipelinesView) ContextChanged() {
 	v.viewingJobs = false
 	v.jobs.close()
 	v.forget()
@@ -106,7 +106,7 @@ func (v *PipelinesView) Update(msg tea.Msg) tea.Cmd {
 		if msg.Err != nil {
 			return statusCmd(fmt.Sprintf("Error loading jobs: %v", msg.Err), true)
 		}
-		// A reply for a pipeline that is no longer open (another project was picked while it
+		// A reply for a pipeline that is no longer open (another project or branch was picked while it
 		// loaded) must not bring its jobs back.
 		if v.jobs.pipelineID == 0 {
 			return nil

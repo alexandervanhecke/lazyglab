@@ -32,10 +32,10 @@ type Context struct {
 	Branch  *gitlab.Branch  // nil = default/all
 }
 
-// ProjectChanger is implemented by views that hold a project's items: when another
-// project is picked they go back to their top-level list, emptied, so nothing of the old
-// project stays on screen or within reach of a key.
-type ProjectChanger interface{ ProjectChanged() }
+// ContextChanger is implemented by views that hold a project's items: when another
+// project or branch is picked they go back to their top-level list, emptied, so nothing
+// of the old one stays on screen or within reach of a key.
+type ContextChanger interface{ ContextChanged() }
 
 // KeyHint is a footer hint.
 type KeyHint struct{ Key, Desc string }

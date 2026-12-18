@@ -37,9 +37,9 @@ func NewIssuesView(ctx *Context) *IssuesView {
 // Title implements View.
 func (v *IssuesView) Title() string { return "Issues" }
 
-// ProjectChanged implements ProjectChanger: any open page closes and the list empties
-// for the new project.
-func (v *IssuesView) ProjectChanged() {
+// ContextChanged implements ContextChanger: any open page closes and the list empties
+// for the new project or branch.
+func (v *IssuesView) ContextChanged() {
 	v.detail.leaveProject()
 	v.forget()
 }

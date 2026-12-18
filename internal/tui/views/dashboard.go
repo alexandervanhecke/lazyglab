@@ -49,9 +49,9 @@ func NewDashboardView(ctx *Context) *DashboardView {
 // Title implements View.
 func (v *DashboardView) Title() string { return "Dashboard" }
 
-// ProjectChanged implements ProjectChanger: any open page closes and the list empties
-// for the new project.
-func (v *DashboardView) ProjectChanged() {
+// ContextChanged implements ContextChanger: any open page closes and the list empties
+// for the new project or branch.
+func (v *DashboardView) ContextChanged() {
 	v.detail.leaveProject()
 	v.forget()
 	v.pipelines = nil

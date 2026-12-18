@@ -44,3 +44,27 @@ func TestProjectSwitch_LeavesAnOpenLogForThePipelineList(t *testing.T) {
 		t.Errorf("a late reply for project A reopened its jobs:\n%s", body)
 	}
 }
+
+func TestBranchSwitch_LeavesAnOpenLogForThePipelineList(t *testing.T) {
+	a := NewApp(Options{
+		Clients:      map[string]*gitlab.Client{"gitlab.example.com": nil},
+		HostNames:    []string{"gitlab.example.com"},
+		DetectedHost: "gitlab.example.com",
+		ViewIDs:      []views.ViewID{views.ViewPipelines},
+	})
+	a.width, a.height = 120, 40
+	a.ctx.Project = &gitlab.Project{ID: 1, PathWithNamespace: "group/a"}
+
+	pv := a.views[views.ViewPipelines]
+	pv.Update(tea.WindowSizeMsg{Width: 120, Height: 36})
+	pv.Update(views.PipelinesLoadedMsg{Pipelines: []gitlab.Pipeline{{ID: 722175, Status: "failed"}}})
+	pv.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	pv.Update(views.JobsLoadedMsg{Jobs: []gitlab.Job{{ID: 1, Name: "build", Stage: "build"}}})
+	pv.Update(views.JobTraceLoadedMsg{Trace: "a log line on main"})
+
+	a.Update(views.BranchSelectedMsg{Branch: gitlab.Branch{Name: "feature"}})
+
+	if body := pv.Body(120, 36); strings.Contains(body, "Log:") || strings.Contains(body, "Jobs (#") {
+		t.Errorf("the log of a pipeline on main is still open after switching branch:\n%s", body)
+	}
+}

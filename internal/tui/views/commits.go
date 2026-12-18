@@ -29,9 +29,9 @@ func NewCommitsView(ctx *Context) *CommitsView {
 // Title implements View.
 func (v *CommitsView) Title() string { return "Commits" }
 
-// ProjectChanged implements ProjectChanger: any open page closes and the list empties
-// for the new project.
-func (v *CommitsView) ProjectChanged() {
+// ContextChanged implements ContextChanger: any open page closes and the list empties
+// for the new project or branch.
+func (v *CommitsView) ContextChanged() {
 	v.detail.leaveProject()
 	v.forget()
 }

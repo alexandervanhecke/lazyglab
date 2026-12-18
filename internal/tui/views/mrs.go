@@ -41,9 +41,9 @@ func NewMRsView(ctx *Context) *MRsView {
 // Title implements View.
 func (v *MRsView) Title() string { return "Merge Requests" }
 
-// ProjectChanged implements ProjectChanger: any open page closes and the list empties
-// for the new project.
-func (v *MRsView) ProjectChanged() {
+// ContextChanged implements ContextChanger: any open page closes and the list empties
+// for the new project or branch.
+func (v *MRsView) ContextChanged() {
 	v.detail.leaveProject()
 	v.forget()
 }

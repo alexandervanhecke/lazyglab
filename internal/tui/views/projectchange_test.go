@@ -6,7 +6,7 @@ import (
 	"github.com/alexandervanhecke/lazyglab/internal/gitlab"
 )
 
-func TestProjectChanged_EveryViewBackToItsEmptyList(t *testing.T) {
+func TestContextChanged_EveryViewBackToItsEmptyList(t *testing.T) {
 	ctx := &Context{}
 
 	commits := NewCommitsView(ctx)
@@ -31,8 +31,8 @@ func TestProjectChanged_EveryViewBackToItsEmptyList(t *testing.T) {
 	issues.detail.active = true
 	issues.detail.pages[12] = nil
 
-	for _, v := range []ProjectChanger{commits, dash, mrs, issues} {
-		v.ProjectChanged()
+	for _, v := range []ContextChanger{commits, dash, mrs, issues} {
+		v.ContextChanged()
 	}
 
 	if commits.detail.active || len(commits.items) != 0 || commits.cursor != 0 || len(commits.detail.pages) != 0 {
