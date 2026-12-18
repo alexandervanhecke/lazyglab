@@ -14,6 +14,7 @@ import (
 const (
 	keyApprove = "a"
 	keyMerge   = "m"
+	keyNewMR   = "n"
 )
 
 // MRsView is the self-contained cockpit view for merge requests.
@@ -111,6 +112,12 @@ func (v *MRsView) handleKey(msg tea.KeyMsg) tea.Cmd {
 		return nil
 	}
 
+	// A new merge request needs no row under the cursor: an empty list is the usual
+	// place to start one.
+	if key == keyNewMR {
+		return func() tea.Msg { return NewMRMsg{} }
+	}
+
 	mr := v.selected()
 	if mr == nil {
 		return nil
@@ -180,6 +187,7 @@ func (v *MRsView) KeyHints() []KeyHint {
 	}
 	return []KeyHint{
 		{"Enter", "MR page"},
+		{"n", "New MR"},
 		{"a", "Approve"},
 		{"m", "Merge"},
 		{"o", "Open"},

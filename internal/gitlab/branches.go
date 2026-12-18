@@ -36,8 +36,11 @@ func (c *Client) ListBranches(projectID int) ([]Branch, error) {
 				Default:   b.Default,
 				WebURL:    util.StripANSI(b.WebURL),
 			}
-			if b.Commit != nil && b.Commit.CommittedDate != nil {
-				branch.LastActivity = *b.Commit.CommittedDate
+			if b.Commit != nil {
+				branch.CommitTitle = util.StripANSI(b.Commit.Title)
+				if b.Commit.CommittedDate != nil {
+					branch.LastActivity = *b.Commit.CommittedDate
+				}
 			}
 			branches = append(branches, branch)
 		}

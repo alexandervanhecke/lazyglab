@@ -135,6 +135,7 @@ type Branch struct {
 	Default      bool
 	WebURL       string
 	LastActivity time.Time // commit date for sorting
+	CommitTitle  string    // first line of the head commit, the default title of a new MR
 }
 
 // Issue represents a GitLab issue.

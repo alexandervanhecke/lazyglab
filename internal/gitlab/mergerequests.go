@@ -1,6 +1,11 @@
 package gitlab
 
 import (
+	"errors"
+	"fmt"
+	"net/http"
+	"strings"
+
 	gogitlab "gitlab.com/gitlab-org/api/client-go"
 
 	"github.com/Malvi1697/lazyglab/internal/util"
@@ -168,4 +173,47 @@ func (c *Client) ApproveMergeRequest(projectID, mrIID int) error {
 func (c *Client) MergeMergeRequest(projectID, mrIID int) error {
 	_, _, err := c.api.MergeRequests.AcceptMergeRequest(projectID, int64(mrIID), nil)
 	return err
+}
+
+// CreateMergeRequest opens a merge request from source into target and returns it.
+// When GitLab refuses because the branch already has an open merge request, the error
+// says so in GitLab's own words, which name that merge request.
+func (c *Client) CreateMergeRequest(projectID int, source, target, title string) (*MergeRequest, error) {
+	mr, _, err := c.api.MergeRequests.CreateMergeRequest(projectID, &gogitlab.CreateMergeRequestOptions{
+		SourceBranch: gogitlab.Ptr(source),
+		TargetBranch: gogitlab.Ptr(target),
+		Title:        gogitlab.Ptr(title),
+	})
+	if err != nil {
+		var resp *gogitlab.ErrorResponse
+		if errors.As(err, &resp) && resp.Response != nil && resp.Response.StatusCode == http.StatusConflict {
+			if msg := conflictMessage(resp.Message); msg != "" {
+				return nil, errors.New(msg)
+			}
+			return nil, fmt.Errorf("%s already has an open merge request", source)
+		}
+		return nil, err
+	}
+	return &MergeRequest{
+		IID:          int(mr.IID),
+		Title:        util.StripANSI(mr.Title),
+		SourceBranch: util.StripANSI(mr.SourceBranch),
+		TargetBranch: util.StripANSI(mr.TargetBranch),
+		State:        util.StripANSI(mr.State),
+		Draft:        mr.Draft,
+		WebURL:       util.StripANSI(mr.WebURL),
+	}, nil
+}
+
+// conflictMessage strips the client's "{message: [...]}" wrapping from GitLab's 409
+// body, leaving the sentence itself.
+func conflictMessage(msg string) string {
+	msg = strings.TrimSpace(msg)
+	msg = strings.TrimPrefix(msg, "{")
+	msg = strings.TrimSuffix(msg, "}")
+	msg = strings.TrimPrefix(msg, "message:")
+	msg = strings.TrimSpace(msg)
+	msg = strings.TrimPrefix(msg, "[")
+	msg = strings.TrimSuffix(msg, "]")
+	return util.StripANSI(strings.TrimSpace(msg))
 }

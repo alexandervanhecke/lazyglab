@@ -25,6 +25,7 @@ const (
 	overlayConfirm
 	overlayReconfig
 	overlayFavorites
+	overlayCreateMR
 )
 
 // confirmAction holds state for a pending confirmation dialog.
@@ -142,6 +143,13 @@ func (a *App) handleBranchPickerKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case key == KeyEscape || key == KeyQuit:
 		a.overlay = overlayNone
 		a.branchFilter.Reset()
+		if a.branchPickTarget {
+			// Picking a target for the new merge request: back to the form, not to the view.
+			a.branchPickTarget = false
+			if a.createMR != nil {
+				a.overlay = overlayCreateMR
+			}
+		}
 		return a, nil
 	case key == KeySearch:
 		a.branchFilter.Active = true
@@ -158,6 +166,10 @@ func (a *App) handleBranchPickerKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			branch := visible[a.branchCursor]
 			a.overlay = overlayNone
 			a.branchFilter.Reset()
+			if a.branchPickTarget {
+				a.targetPicked(branch.Name)
+				return a, nil
+			}
 			return a, func() tea.Msg { return views.BranchSelectedMsg{Branch: branch} }
 		}
 		return a, nil
@@ -233,9 +245,13 @@ func (a *App) renderBranchPicker() string {
 	}
 	lines = append(lines, "", hint)
 
-	title := fmt.Sprintf("Select Branch (%d)", len(a.branches))
+	name := "Select Branch"
+	if a.branchPickTarget {
+		name = "Target Branch"
+	}
+	title := fmt.Sprintf("%s (%d)", name, len(a.branches))
 	if a.branchFilter.On() {
-		title = fmt.Sprintf("Select Branch (%d/%d)", len(visible), len(a.branches))
+		title = fmt.Sprintf("%s (%d/%d)", name, len(visible), len(a.branches))
 	}
 	return components.RenderBox(title, lines, boxWidth, boxHeight, components.ColorPrimary, components.ColorPrimary)
 }
@@ -536,6 +552,7 @@ func helpEntries() []helpEntry {
 
 		{"Merge Requests", ""},
 		{"Enter", "Open the merge-request page in place"},
+		{"n", "New merge request from the branch picked with b"},
 		{"a", "Approve"},
 		{"m", "Merge"},
 		{"y / Y", "Copy !42 / the link"},

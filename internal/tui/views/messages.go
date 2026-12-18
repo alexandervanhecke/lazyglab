@@ -109,6 +109,10 @@ type BranchesLoadedMsg struct {
 	Err      error
 }
 
+// NewMRMsg asks the shell to open the new-merge-request form for the branch picked
+// with "b".
+type NewMRMsg struct{}
+
 // BranchSelectedMsg is sent when a branch is selected from the picker.
 type BranchSelectedMsg struct {
 	Branch gitlab.Branch

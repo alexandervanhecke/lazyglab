@@ -138,6 +138,7 @@ theme calls green, and body text sets no colour at all.
 | `P` / `b` / `f` | Project picker / branch filter / favorites |
 | `A` | Reconnect (change host or token) |
 | `R` / `C` / `p` | Retry / cancel / run — pipelines and jobs |
+| `n` | New merge request from the branch picked with `b`, into the default branch unless you change the target |
 | `a` / `m` | Approve / merge a merge request |
 | `c` | Close an issue, or write a comment on a page with a discussion |
 | `d` / `D` | Mark one to-do / all to-dos done |

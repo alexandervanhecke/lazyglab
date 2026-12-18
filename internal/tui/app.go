@@ -37,6 +37,11 @@ type App struct {
 	branchCursor      int
 	pendingConfirm    *confirmAction
 
+	// New merge request form, opened with "n" on the merge requests; branchPickTarget is
+	// set while the branch picker is choosing that form's target instead of the context.
+	createMR         *createMRState
+	branchPickTarget bool
+
 	// Incremental "/" search inside the project and branch pickers.
 	projectFilter components.Filter
 	branchFilter  components.Filter
@@ -321,6 +326,8 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if a.branchFilter.Paste(msg.Content) {
 				a.branchCursor = 0
 			}
+		case overlayCreateMR:
+			a.pasteIntoCreateMR(msg.Content)
 		case overlayNone:
 			// A view with its own "/" search open takes the paste, the same way the pickers do.
 			return a, a.activeView().Update(msg)
@@ -394,6 +401,13 @@ func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.branchFilter.Reset()
 		a.overlay = overlayBranch
 		return a, nil
+
+	case views.NewMRMsg:
+		a.openCreateMR()
+		return a, nil
+
+	case createMRDoneMsg:
+		return a, a.createMRDone(msg)
 
 	case views.BranchSelectedMsg:
 		branch := msg.Branch
@@ -504,6 +518,8 @@ func (a *App) routeOverlayKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return a.handleProjectPickerKey(msg)
 	case overlayHelp:
 		return a.handleHelpKey(msg)
+	case overlayCreateMR:
+		return a.handleCreateMRKey(msg)
 	}
 	return a, nil
 }
@@ -706,6 +722,8 @@ func (a *App) overlayBox() string {
 		return a.renderReconfig()
 	case overlayFavorites:
 		return a.renderFavorites()
+	case overlayCreateMR:
+		return a.renderCreateMR()
 	}
 	return ""
 }
