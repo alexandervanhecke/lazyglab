@@ -124,7 +124,9 @@ func (v *DashboardView) Update(msg tea.Msg) tea.Cmd {
 		return nil
 
 	case tea.PasteMsg:
-		if !v.detail.active {
+		if v.detail.active {
+			v.detail.jobs.paste(msg.Content)
+		} else {
 			v.paste(msg.Content)
 		}
 		return nil
@@ -202,7 +204,12 @@ func (v *DashboardView) handleKey(msg tea.KeyMsg) tea.Cmd {
 
 // CapturingText implements TextCapturer: while the search is being typed, the shell
 // must not read the letters as its own commands.
-func (v *DashboardView) CapturingText() bool { return !v.detail.active && v.capturing() }
+func (v *DashboardView) CapturingText() bool {
+	if v.detail.active {
+		return v.detail.jobs.typingSearch()
+	}
+	return v.capturing()
+}
 
 // copyHash copies the selected commit's full SHA to the clipboard, since the list shows
 // the author rather than the hash.

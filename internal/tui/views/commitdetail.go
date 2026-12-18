@@ -341,6 +341,11 @@ func (d *commitDetail) handleKey(key string, height int) tea.Cmd {
 
 	// An open log is read full-screen; navigation scrolls it.
 	if d.jobs.showingTrace() {
+		// A search in the log takes its keys first: Esc cancels or clears it before it
+		// closes the log.
+		if d.jobs.searchKey(key) {
+			return nil
+		}
 		if key == keyEscape {
 			d.jobs.closeTrace()
 			return nil

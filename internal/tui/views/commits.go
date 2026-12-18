@@ -57,7 +57,9 @@ func (v *CommitsView) Update(msg tea.Msg) tea.Cmd {
 		return nil
 
 	case tea.PasteMsg:
-		if !v.detail.active {
+		if v.detail.active {
+			v.detail.jobs.paste(msg.Content)
+		} else {
 			v.paste(msg.Content)
 		}
 		return nil
@@ -106,7 +108,12 @@ func (v *CommitsView) handleKey(msg tea.KeyMsg) tea.Cmd {
 
 // CapturingText implements TextCapturer: while the search is being typed, the shell
 // must not read the letters as its own commands.
-func (v *CommitsView) CapturingText() bool { return !v.detail.active && v.capturing() }
+func (v *CommitsView) CapturingText() bool {
+	if v.detail.active {
+		return v.detail.jobs.typingSearch()
+	}
+	return v.capturing()
+}
 
 // stepCommit moves to the neighbouring commit, keeping the page open.
 func (v *CommitsView) stepCommit(step int) tea.Cmd {

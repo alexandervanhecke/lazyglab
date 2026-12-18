@@ -127,7 +127,9 @@ func (v *PipelinesView) Update(msg tea.Msg) tea.Cmd {
 		return tea.Batch(v.load(), statusCmd(msg.Text, false))
 
 	case tea.PasteMsg:
-		if !v.viewingJobs {
+		if v.viewingJobs {
+			v.jobs.paste(msg.Content)
+		} else {
 			v.paste(msg.Content)
 		}
 		return nil
@@ -140,13 +142,23 @@ func (v *PipelinesView) Update(msg tea.Msg) tea.Cmd {
 
 // CapturingText implements TextCapturer: while the search is being typed, the shell
 // must not read the letters as its own commands.
-func (v *PipelinesView) CapturingText() bool { return !v.viewingJobs && v.capturing() }
+func (v *PipelinesView) CapturingText() bool {
+	if v.viewingJobs {
+		return v.jobs.typingSearch()
+	}
+	return v.capturing()
+}
 
 func (v *PipelinesView) handleKey(msg tea.KeyMsg) tea.Cmd {
 	key := msg.String()
 
 	// The search owns the keys while it is open, so Esc clears it before it means "back".
 	if !v.viewingJobs && v.search.handleKey(msg, &v.cursor) {
+		return nil
+	}
+
+	// A search in the open log takes its keys first, Esc included.
+	if v.viewingJobs && v.jobs.searchKey(key) {
 		return nil
 	}
 

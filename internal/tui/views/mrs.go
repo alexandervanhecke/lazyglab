@@ -68,7 +68,9 @@ func (v *MRsView) Update(msg tea.Msg) tea.Cmd {
 		return nil
 
 	case tea.PasteMsg:
-		if !v.detail.active {
+		if v.detail.active {
+			v.detail.jobs.paste(msg.Content)
+		} else {
 			v.paste(msg.Content)
 		}
 		return nil
@@ -83,7 +85,12 @@ func (v *MRsView) Update(msg tea.Msg) tea.Cmd {
 
 // CapturingText implements TextCapturer: while the search is being typed, the shell
 // must not read the letters as its own commands.
-func (v *MRsView) CapturingText() bool { return !v.detail.active && v.capturing() }
+func (v *MRsView) CapturingText() bool {
+	if v.detail.active {
+		return v.detail.jobs.typingSearch()
+	}
+	return v.capturing()
+}
 
 // stepMR moves to the neighbouring merge request, keeping the page open.
 func (v *MRsView) stepMR(step int) tea.Cmd {

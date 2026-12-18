@@ -33,6 +33,15 @@ type jobsPanel struct {
 	rowOf      []int    // job index -> row index
 	traceLines []string // the log, cleaned and wrapped
 	traceWidth int      // the width traceLines were wrapped to
+
+	// The log cleaned but not wrapped, which is what the search looks through: a match
+	// that a narrow pane wraps in two is still one match.
+	traceSrc   []string
+	traceLower []string // traceSrc lower-cased once, not on every keystroke of a query
+	traceRowOf []int    // traceSrc line -> its first row in traceLines
+	traceRows  int      // how many log rows the pane last showed
+
+	search logSearch
 }
 
 // showingTrace reports whether a job log is open.
@@ -49,8 +58,7 @@ func (p *jobsPanel) open(pipelineID int) tea.Cmd {
 		p.scroll = 0
 	}
 	p.pipelineID = pipelineID
-	p.trace = ""
-	p.traceScroll = 0
+	p.closeTrace()
 	return p.load()
 }
 
@@ -60,8 +68,7 @@ func (p *jobsPanel) adopt(pipelineID int, jobs []gitlab.Job) {
 	if pipelineID != p.pipelineID {
 		p.cursor = 0
 		p.scroll = 0
-		p.trace = ""
-		p.traceScroll = 0
+		p.closeTrace()
 	}
 	p.pipelineID = pipelineID
 	p.setJobs(jobs)
@@ -73,16 +80,16 @@ func (p *jobsPanel) close() {
 	p.jobs = nil
 	p.cursor = 0
 	p.scroll = 0
-	p.trace = ""
-	p.traceScroll = 0
-	p.rows, p.rowOf, p.traceLines = nil, nil, nil
+	p.closeTrace()
+	p.rows, p.rowOf = nil, nil
 }
 
 // closeTrace closes an open log, staying on the job list.
 func (p *jobsPanel) closeTrace() {
 	p.trace = ""
 	p.traceScroll = 0
-	p.traceLines = nil
+	p.traceLines, p.traceSrc, p.traceLower, p.traceRowOf = nil, nil, nil, nil
+	p.search.reset()
 }
 
 // setJobs absorbs a loaded job list, keeping the cursor in range.
@@ -120,11 +127,18 @@ func inStageOrder(jobs []gitlab.Job) []gitlab.Job {
 	return ordered
 }
 
-// setTrace absorbs a loaded log.
+// setTrace absorbs a loaded log. A search in force stays, so reloading a running job's
+// log keeps looking for the same thing.
 func (p *jobsPanel) setTrace(trace string) {
 	p.trace = trace
 	p.traceScroll = 0
-	p.traceLines = nil
+	p.traceLines, p.traceRowOf, p.traceSrc = nil, nil, nil
+	p.cleanSource()
+	if p.search.filter.Query != "" {
+		p.search.find(p.traceLower)
+	} else {
+		p.search.reset()
+	}
 }
 
 // selected returns the highlighted job, or nil.
@@ -230,15 +244,26 @@ func (p *jobsPanel) keyHints() []KeyHint {
 	if p.trace != "" {
 		// The job's own actions still apply to the job whose log this is, so the footer names
 		// them here too rather than only in the list.
-		return []KeyHint{
-			{"j/k", "Scroll"},
-			{"R", "Retry"},
-			{"C", "Cancel"},
-			{"p", "Play"},
-			{"o", "Open"},
-			{"y/Y", "Copy name/link"},
-			{"Esc", "Back"},
+		if p.search.typing() {
+			return []KeyHint{{"Enter", "Done"}, {"Esc", "Cancel search"}}
 		}
+		hints := []KeyHint{{"j/k", "Scroll"}}
+		if p.search.applied() {
+			hints = append(hints, KeyHint{"n/N", "Next/prev match"})
+		} else {
+			hints = append(hints, KeyHint{"/", "Search"})
+		}
+		hints = append(hints,
+			KeyHint{"R", "Retry"},
+			KeyHint{"C", "Cancel"},
+			KeyHint{"p", "Play"},
+			KeyHint{"o", "Open"},
+			KeyHint{"y/Y", "Copy name/link"},
+		)
+		if p.search.applied() {
+			return append(hints, KeyHint{"Esc", "Clear search"})
+		}
+		return append(hints, KeyHint{"Esc", "Back"})
 	}
 	return []KeyHint{
 		{"Enter", "Log"},
@@ -390,9 +415,9 @@ func (p *jobsPanel) detailTitle() string {
 	job := p.selected()
 	switch {
 	case p.trace != "" && job != nil:
-		return "Log: " + job.Name
+		return withSearch("Log: "+job.Name, p.search.status())
 	case p.trace != "":
-		return "Log"
+		return withSearch("Log", p.search.status())
 	case job != nil:
 		return "Job: " + job.Name
 	}
@@ -443,6 +468,7 @@ func (p *jobsPanel) traceView(width, height int) string {
 	}
 
 	cleaned := p.cleanedTrace(contentWidth)
+	p.traceRows = viewHeight
 
 	if maxScroll := len(cleaned) - viewHeight; p.traceScroll > maxScroll {
 		p.traceScroll = max(0, maxScroll)
@@ -451,7 +477,40 @@ func (p *jobsPanel) traceView(width, height int) string {
 		p.traceScroll = 0
 	}
 	end := min(p.traceScroll+viewHeight, len(cleaned))
-	return strings.Join(cleaned[p.traceScroll:end], "\n")
+	rows := cleaned[p.traceScroll:end]
+
+	query := p.search.filter.Query
+	if query == "" {
+		return strings.Join(rows, "\n")
+	}
+	// The match the log is on stands out from the others, so n / N show where they went.
+	curStart, curEnd := -1, -1
+	if p.search.current >= 0 && p.search.current < len(p.search.matches) {
+		line := p.search.matches[p.search.current]
+		curStart, curEnd = p.lineRows(line)
+	}
+	marked := make([]string, len(rows))
+	for i, row := range rows {
+		style := components.SearchMatchStyle.Render
+		if r := p.traceScroll + i; r >= curStart && r < curEnd {
+			style = components.SearchCurrentStyle.Render
+		}
+		marked[i] = highlightMatches(row, query, func(s string) string { return style(s) })
+	}
+	return strings.Join(marked, "\n")
+}
+
+// lineRows is the span of wrapped rows that a line of the log takes up.
+func (p *jobsPanel) lineRows(line int) (start, end int) {
+	if line < 0 || line >= len(p.traceRowOf) {
+		return -1, -1
+	}
+	start = p.traceRowOf[line]
+	end = len(p.traceLines)
+	if line+1 < len(p.traceRowOf) {
+		end = p.traceRowOf[line+1]
+	}
+	return start, end
 }
 
 // cleanedTrace is the log stripped of ANSI and GitLab's section markers and wrapped to
@@ -461,17 +520,42 @@ func (p *jobsPanel) cleanedTrace(width int) []string {
 		return p.traceLines
 	}
 
+	p.cleanSource()
 	var cleaned []string
-	for _, line := range strings.Split(p.trace, "\n") {
+	rowOf := make([]int, len(p.traceSrc))
+	for i, line := range p.traceSrc {
+		rowOf[i] = len(cleaned)
+		cleaned = append(cleaned, components.WrapLine(line, width)...)
+	}
+	p.traceLines, p.traceWidth, p.traceRowOf = cleaned, width, rowOf
+	return cleaned
+}
+
+// cleanSource cleans the open log once, for the pane and the search alike.
+func (p *jobsPanel) cleanSource() {
+	if p.traceSrc != nil || p.trace == "" {
+		return
+	}
+	p.traceSrc = cleanTrace(p.trace)
+	p.traceLower = make([]string, len(p.traceSrc))
+	for i, line := range p.traceSrc {
+		p.traceLower[i] = strings.ToLower(line)
+	}
+}
+
+// cleanTrace is a raw log's lines without ANSI codes, carriage returns and GitLab's
+// section markers.
+func cleanTrace(trace string) []string {
+	var lines []string
+	for _, line := range strings.Split(trace, "\n") {
 		line = ansi.Strip(line)
 		line = strings.ReplaceAll(line, "\r", "")
 		if strings.HasPrefix(line, "section_start:") || strings.HasPrefix(line, "section_end:") {
 			continue
 		}
-		cleaned = append(cleaned, components.WrapLine(line, width)...)
+		lines = append(lines, line)
 	}
-	p.traceLines, p.traceWidth = cleaned, width
-	return cleaned
+	return lines
 }
 
 // body renders the panel on its own: the job list beside the selected job's detail or

@@ -47,6 +47,12 @@ var (
 	AccentChipStyle = lipgloss.NewStyle().Bold(true).
 			Background(ColorPrimary).Foreground(ColorOnAccent)
 
+	// SearchMatchStyle marks what a search found in text being read; SearchCurrentStyle
+	// the match it is on, in the accent of the selection.
+	SearchMatchStyle   = lipgloss.NewStyle().Background(ColorWarning).Foreground(ColorOnAccent)
+	SearchCurrentStyle = lipgloss.NewStyle().Bold(true).
+				Background(ColorPrimary).Foreground(ColorOnAccent)
+
 	HelpKeyStyle = lipgloss.NewStyle().Bold(true).Foreground(ColorPrimary)
 
 	// HelpDescStyle is the word beside a key.

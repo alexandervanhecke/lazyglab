@@ -80,7 +80,7 @@ at a time. Switch views with the number keys, `H`/`L` or `[`/`]`.
 | # | View | What it shows |
 |---|------|----------------|
 | 1 | **Dashboard** | Recent commits with their CI status. `t` brings the README up below them; `Enter` opens the commit page. |
-| 2 | **Pipelines** | One mark per stage, so you can see where each pipeline got to. `t` names the stages, `Enter` opens the jobs and their logs. |
+| 2 | **Pipelines** | One mark per stage, so you can see where each pipeline got to. `t` names the stages, `Enter` opens the jobs and their logs; in a log, `/` searches and `n` / `N` step through the matches. |
 | 3 | **Merge Requests** | Open MRs; `Enter` opens the page with approve/merge, the changed files and the discussion. |
 | 4 | **Issues** | Open issues, with close/reopen; `Enter` opens the issue and its discussion. |
 | 5 | **Todos** | Your GitLab to-do list across every project — the one view that ignores the selected project. |
